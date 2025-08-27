@@ -20,6 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class ConfigSecurity {
 
 
+
     private final MyUserDetailsService myUserDetailsService;
 
     @Bean
@@ -48,9 +49,19 @@ public class ConfigSecurity {
                 .hasAnyAuthority("CUSTOMER", "EMPLOYEE", "ADMIN")
                 .requestMatchers("/api/v1/account/activate/{id}").hasAnyAuthority("ADMIN", "EMPLOYEE")
                 .requestMatchers("/api/v1/account/block/{id}").hasAnyAuthority("ADMIN", "EMPLOYEE")
+                .requestMatchers("/api/v1/customers/register").hasAnyAuthority("ADMIN", "EMPLOYEE")
+                .requestMatchers("/api/v1/customers/getAll").hasAnyAuthority("ADMIN", "EMPLOYEE")
+                .requestMatchers("/api/v1/customers/get/{id}").hasAnyAuthority("ADMIN", "EMPLOYEE")
+                .requestMatchers("/api/v1/customers/update/{id}").hasAnyAuthority("ADMIN", "EMPLOYEE")
+                .requestMatchers("/api/v1/customers/delete/{id}").hasAuthority("ADMIN")
+                .requestMatchers("/api/v1/employees/register").hasAuthority("ADMIN")
+                .requestMatchers("/api/v1/employees/getAll").hasAuthority("ADMIN")
+                .requestMatchers("/api/v1/employees/get/{id}").hasAuthority("ADMIN")
+                .requestMatchers("/api/v1/employees/update/{id}").hasAuthority("ADMIN")
+                .requestMatchers("/api/v1/employees/delete/{id}").hasAuthority("ADMIN")
                 .anyRequest().authenticated()
                 .and()
-                .logout()
+                .logout().logoutUrl("api/v1/auth/logout")
                 .deleteCookies("JSESSIONID")
                 .invalidateHttpSession(true)
                 .and()
@@ -58,7 +69,5 @@ public class ConfigSecurity {
 
         return http.build();
     }
-
-
 
 }

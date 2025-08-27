@@ -10,4 +10,6 @@ import org.springframework.stereotype.Repository;
 public interface EmployeeRepository extends JpaRepository <Employee , Integer> {
 
     Employee findEmployeeByUser(User user);
+
+    Employee findEmployeeById(Integer id);
 }

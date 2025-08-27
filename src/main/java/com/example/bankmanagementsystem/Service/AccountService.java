@@ -22,8 +22,8 @@ public class AccountService {
     private final UserRepository userRepository;
 
 
-    public void createForCustomer(Integer userId, AccountDTO dto) {
-        User user = userRepository.findUserById(userId);
+    public void createForCustomer(Integer customerId, AccountDTO dto) {
+        User user = userRepository.findUserById(customerId);
         if (user == null)
             throw new ApiException("User Id not found ");
         if (!"CUSTOMER".equals(user.getRole()))
@@ -47,8 +47,8 @@ public class AccountService {
         accountRepository.save(account);
     }
 
-    public List<Account> findAllByUserId(Integer userId) {
-        User user = userRepository.findUserById(userId);
+    public List<Account> findAllByUserId(Integer customerId) {
+        User user = userRepository.findUserById(customerId);
         if (user == null)
             throw new ApiException("User Id not found ");
 
@@ -60,8 +60,8 @@ public class AccountService {
     }
 
 
-    public Account findReadable(Integer userId, Integer accountId) {
-        User user = userRepository.findUserById(userId);
+    public Account findReadable(Integer customerId, Integer accountId) {
+        User user = userRepository.findUserById(customerId);
         if (user == null)
             throw new ApiException("User Id not found ");
 
@@ -78,16 +78,25 @@ public class AccountService {
         return account;
     }
 
-    public void setActive(Integer accountId , boolean active) {
+    public void setActive(Integer accountId) {
         Account account = accountRepository.findAccountById(accountId);
         if (account == null)
             throw new ApiException("Account Id not found ");
 
-        account.setIsActive(active);
+        account.setIsActive(true);
         accountRepository.save(account);
     }
 
-    public void deposit(User user, Integer accountId, Double amount) {
+    public void setNotActive(Integer accountId) {
+        Account account = accountRepository.findAccountById(accountId);
+        if (account == null)
+            throw new ApiException("Account Id not found ");
+
+        account.setIsActive(false);
+        accountRepository.save(account);
+    }
+
+    public void deposit( Integer accountId, Double amount) {
         if (amount == null || amount <= 0)
             throw new ApiException("amount must be > 0");
 
@@ -99,17 +108,13 @@ public class AccountService {
         if (!Boolean.TRUE.equals(account.getIsActive()))
             throw new ApiException("Account is not active");
 
-        if ("CUSTOMER".equals(user.getRole())) {
-            if (!account.getCustomer().getUser().getId().equals(user.getId()))
-                throw new ApiException("Not authorized");
-        }
         account.setBalance(account.getBalance() + amount);
 
         accountRepository.save(account);
     }
 
 
-    public void withdraw(User user, Integer accountId, Double amount) {
+    public void withdraw(Integer accountId, Double amount) {
 
         if (amount == null || amount <= 0)
             throw new ApiException("amount must be > 0");
@@ -121,10 +126,6 @@ public class AccountService {
         if (!Boolean.TRUE.equals(account.getIsActive()))
             throw new ApiException("Account is not active");
 
-        if ("CUSTOMER".equals(user.getRole())) {
-            if (!account.getCustomer().getUser().getId().equals(user.getId()))
-                throw new ApiException("Not authorized");
-        }
 
             if (account.getBalance() < amount)
                 throw new ApiException("insufficient balance");
@@ -134,7 +135,7 @@ public class AccountService {
         }
 
 
-    public void transfer(User user, Integer fromId, Integer toId, Double amount){
+    public void transfer(Integer fromId, Integer toId, Double amount){
         if (fromId.equals(toId))
             throw new ApiException("cannot transfer to same account");
         if (amount == null || amount <= 0)
@@ -153,10 +154,6 @@ public class AccountService {
         if (!Boolean.TRUE.equals(to.getIsActive()))
             throw new ApiException("Account is not active");
 
-        if ("CUSTOMER".equals(user.getRole())) {
-            if (!from.getCustomer().getUser().getId().equals(user.getId()))
-                throw new ApiException("Not authorized");
-        }
 
 
         if (from.getBalance() < amount)

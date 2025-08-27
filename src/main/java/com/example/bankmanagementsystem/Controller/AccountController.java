@@ -5,6 +5,7 @@
     import com.example.bankmanagementsystem.DTO.AccountDTO;
     import com.example.bankmanagementsystem.DTO.AmountDTO;
     import com.example.bankmanagementsystem.DTO.TransferDTO;
+    import com.example.bankmanagementsystem.Model.Customer;
     import com.example.bankmanagementsystem.Model.User;
     import com.example.bankmanagementsystem.Service.AccountService;
     import jakarta.validation.Valid;
@@ -24,56 +25,56 @@
 
 
         @PostMapping("/create")
-        public ResponseEntity<?> create(@AuthenticationPrincipal User user, @RequestBody @Valid AccountDTO dto){
-            accountService.createForCustomer(user.getId(), dto);
+        public ResponseEntity<?> create(@AuthenticationPrincipal Customer customer, @RequestBody @Valid AccountDTO dto){
+            accountService.createForCustomer(customer.getId(), dto);
             return ResponseEntity.status(200).body(new ApiResponse("Account created"));
         }
 
 
         @GetMapping("/getMyAccounts")
-        public ResponseEntity<?> myAccounts(@AuthenticationPrincipal User user){
-            return ResponseEntity.status(200).body(accountService.findAllByUserId(user.getId()));
+        public ResponseEntity<?> myAccounts(@AuthenticationPrincipal Customer customer){
+            return ResponseEntity.status(200).body(accountService.findAllByUserId(customer.getId()));
         }
 
 
         @GetMapping("/getOneAccount/{id}")
-        public ResponseEntity<?> getOne(@AuthenticationPrincipal User user, @PathVariable Integer id){
+        public ResponseEntity<?> getOne(@AuthenticationPrincipal Customer customer, @PathVariable Integer id){
 
-            return ResponseEntity.status(200).body(accountService.findReadable(user.getId(), id));
+            return ResponseEntity.status(200).body(accountService.findReadable(customer.getId(), id));
         }
 
 
         @PutMapping("/activate/{id}")
         public ResponseEntity<?> activate(@PathVariable Integer id){
-            accountService.setActive(id, true);
+            accountService.setActive(id);
             return ResponseEntity.status(200).body(new ApiResponse("Account activated"));
         }
 
 
         @PutMapping("/block/{id}")
         public ResponseEntity<?> block(@PathVariable Integer id){
-            accountService.setActive(id, false);
+            accountService.setNotActive(id);
             return ResponseEntity.status(200).body(new ApiResponse("Account blocked"));
         }
 
 
         @PutMapping("/deposit")
-        public ResponseEntity<?> deposit(@AuthenticationPrincipal User user, @RequestBody @Valid AmountDTO dto){
-            accountService.deposit(user, dto.getAccountId(), dto.getAmount());
+        public ResponseEntity<?> deposit(@RequestBody @Valid AmountDTO dto){
+            accountService.deposit(dto.getAccountId(), dto.getAmount());
             return ResponseEntity.status(200).body(new ApiResponse("Deposited"));
         }
 
 
         @PutMapping("/withdraw")
-        public ResponseEntity<?> withdraw(@AuthenticationPrincipal User user, @RequestBody @Valid AmountDTO dto){
-            accountService.withdraw(user, dto.getAccountId(), dto.getAmount());
+        public ResponseEntity<?> withdraw(@RequestBody @Valid AmountDTO dto){
+            accountService.withdraw( dto.getAccountId(), dto.getAmount());
             return ResponseEntity.status(200).body(new ApiResponse("Withdrawn"));
         }
 
 
         @PostMapping("/transfer")
-        public ResponseEntity<?> transfer(@AuthenticationPrincipal User user, @RequestBody @Valid TransferDTO dto){
-            accountService.transfer(user, dto.getFromAccountId(), dto.getToAccountId(), dto.getAmount());
+        public ResponseEntity<?> transfer(@RequestBody @Valid TransferDTO dto){
+            accountService.transfer(dto.getFromAccountId(), dto.getToAccountId(), dto.getAmount());
             return ResponseEntity.status(200).body(new ApiResponse("Transferred"));
         }
 
